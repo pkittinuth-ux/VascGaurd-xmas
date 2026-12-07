@@ -6,6 +6,7 @@ import {
   boardsReady,
   combine,
   deviceBaseOf,
+  LEGACY_TOPIC,
   sidesForUnlabelled,
   MQTT_BROKER_URL,
   parseStatus,
@@ -13,7 +14,7 @@ import {
   sideOfTopic,
   statusTopicFor,
 } from "./telemetry";
-import type { BoardCommand, BoardSide, Sides, Telemetry } from "./telemetry";
+import type { BoardCommand, Boards, BoardSide, Sides, Telemetry } from "./telemetry";
 
 export type SensorMode = "device" | "demo";
 
@@ -38,11 +39,17 @@ function idOfBase(base: string): string {
   return base.slice(base.lastIndexOf("/") + 1);
 }
 
+// Distinct sensor boards heard so far (by <base>).
+function boardCount(boards: Boards, unlabelled: ReadonlySet<string>): number {
+  return new Set([...boards.keys(), ...unlabelled]).size;
+}
+
 // Talks to the XIAO ESP32-C6 boards (one per half of the robot: left and right) through the
 // public HiveMQ broker, straight from the browser over secure WebSocket (wss), so it also works
-// from the https site on Vercel. "Connected" means both sides' boards reported online (their
-// retained status messages) or sent readings — not just that the broker answered. Boards that
-// don't say left or right are ignored. Boards only stream readings after startRecording().
+// from the https site on Vercel. "Connected" means at least one sensor board reported online
+// (its retained status message) or sent a reading — not just that the broker answered; the
+// servo board isn't needed. With one board its readings are used for both sides. Old left/right
+// boards (LEGACY_TOPIC) are listened to as well; they only stream after startRecording().
 export function useSensor(): Sensor {
   const [live, setLive] = useState<Reading | null>(null);
   const [mode, setMode] = useState<SensorMode | null>(null);
@@ -129,9 +136,11 @@ export function useSensor(): Sensor {
           finish(false);
         }, BOARD_TIMEOUT_MS);
 
-        const statusTopic = statusTopicFor(topic);
+        const topics = [topic, LEGACY_TOPIC]
+          .filter((t, i, all) => all.indexOf(t) === i)
+          .flatMap((t) => [t, statusTopicFor(t)]);
         mc.on("connect", () => {
-          mc.subscribe([topic, statusTopic], (err) => {
+          mc.subscribe(topics, (err) => {
             if (err !== null) {
               finish(false);
             }
@@ -182,27 +191,25 @@ export function useSensor(): Sensor {
                   boards.current.set(b, side);
                 }
               }
-              const side = assigned.get(idOfBase(base));
-              if (side === undefined) {
-                return;
-              }
-              msg = { ...msg, side };
+              // undefined: the only unlabelled board so far, used for both sides.
+              msg = { ...msg, side: assigned.get(idOfBase(base)) ?? null };
             }
           }
           const covers = msg.kind === "both" ? "both" : msg.side;
-          if (covers === null) {
-            return;
-          }
           // Boards without the status/cmd protocol just stream readings: accept those too.
-          if (!boards.current.has(base)) {
+          if (covers !== null && !boards.current.has(base)) {
             boards.current.set(base, covers);
           }
-          const next = combine(sides.current, msg);
+          const next = combine(
+            sides.current,
+            msg,
+            boardCount(boards.current, unlabelled.current) <= 1,
+          );
           sides.current = { left: next.left, right: next.right };
           if (next.reading !== null) {
             setLive(next.reading);
           }
-          if (boardsReady(boards.current)) {
+          if (boardCount(boards.current, unlabelled.current) > 0) {
             finish(true);
           }
         });

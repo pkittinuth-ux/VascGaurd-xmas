@@ -73,6 +73,15 @@ describe("combine", () => {
     expect(r.reading).toEqual({ hrLeft: 74, hrRight: 77, tempLeft: 32.6, tempRight: 32.1 });
   });
 
+  it("copies the one side when only one board is online", () => {
+    const out = combine(
+      empty,
+      { kind: "side", side: "right", value: { hr: 70, temp: 31.9 } },
+      true,
+    );
+    expect(out.reading).toEqual({ hrLeft: 70, hrRight: 70, tempLeft: 31.9, tempRight: 31.9 });
+  });
+
   it("uses an unlabelled reading for both sides", () => {
     const out = combine(empty, { kind: "side", side: null, value: { hr: 72, temp: 32.4 } });
     expect(out.reading).toEqual({ hrLeft: 72, hrRight: 72, tempLeft: 32.4, tempRight: 32.4 });
@@ -86,9 +95,9 @@ describe("boardsReady", () => {
     expect(sideOfTopic("tensai/max30102/AABBCCDDEEFF/status")).toBeNull();
   });
 
-  it("waits for both the left and the right board", () => {
+  it("is ready with at least one board", () => {
     expect(boardsReady(new Map())).toBe(false);
-    expect(boardsReady(new Map([["a", "left"]]))).toBe(false);
+    expect(boardsReady(new Map([["a", "left"]]))).toBe(true);
     expect(
       boardsReady(
         new Map([

@@ -4,13 +4,14 @@ Open **`esp32-servo-code.ino`** in Arduino IDE. Board: **ESP32 Dev Module**.
 Libraries: **ESP32Servo**, **PubSubClient**.
 
 Moves the robot's two arms. The board joins Wi-Fi (from `secrets.h`, git-ignored), connects to the
-public HiveMQ broker and waits. The website moves the arms to match the screen (right / left):
+public HiveMQ broker and waits. The website moves the arms to match the screen. The left arm mirrors the right (left = 180° − right),
+and the website sends the angles again on every page change and every button press:
 
 | Screen | Right | Left |
 | --- | --- | --- |
 | Idle, start and every other screen | 0° | 180° |
-| Instructions and measuring, until recording is done | 80° | 280° |
-| Result: dance, back and forth every 1.6 s | 120° ↔ 0° | 240° ↔ 180° |
+| Instructions and measuring, until recording is done | 90° | 90° |
+| Result: dance, back and forth every 1.6 s | 120° ↔ 0° | 60° ↔ 180° |
 
 The arms move smoothly (90°/s). The servos are treated as 360° servos (0–360°).
 
@@ -41,8 +42,8 @@ dual-servo code, so the website works with either firmware on the servo ESP32):
 
 | Topic | Direction | Payload |
 | --- | --- | --- |
-| `<base>/cmd` | web → board | `{"angle":80,"left":280,"right":80}` (what /guide sends). `left`/`right` move each arm; without them `angle` moves both |
-| `<base>/status` | board → web | retained `{"state":"online","left":280,"right":80}` after each move; `{"state":"offline"}` = last will |
+| `<base>/cmd` | web → board | `{"angle":90,"left":90,"right":90}` (what /guide sends). `left`/`right` move each arm; without them `angle` moves both |
+| `<base>/status` | board → web | retained `{"state":"online","left":90,"right":90}` after each move; `{"state":"offline"}` = last will |
 
 Serial Monitor (115200) shows `MQTT connected. Waiting for the website.`, then
 `Command: …`, `Moving: …` and `Arrived: …` for each move.
@@ -50,5 +51,5 @@ Serial Monitor (115200) shows `MQTT connected. Waiting for the website.`, then
 ## With the team's dual-servo code instead
 
 That code uses the same topics but drives both servos from **one PWM signal, 0–180°**. It reads only
-`"angle"`, so both arms go to **80°** (it can't put the left arm at 280°). Its status
+`"angle"`, so both arms go to the right arm's angle (fine at 90°, but at rest both go to 0°). Its status
 (`servo1_cmd_deg`, `target_angle`, `moving`, every 0.5 s) is also understood by the website.

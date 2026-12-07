@@ -17,8 +17,10 @@ export const MQTT_BROKER_URL = "wss://broker.hivemq.com:8884/mqtt";
 // The robot's two XIAO boards run the team's v2 sensor code: each publishes a reading every 4 s
 // to tensai/vascguard/20261207-v2/<its MAC address>/telemetry, with no left/right in the topic
 // or the message and no status/cmd topics (see sidesForUnlabelled for how sides are given).
-// The older esp32c6-code boards (tensai/max30102/xiao-c6-left|right/…) also still work.
+// The older left/right boards (HW/esp32c6-code/xiao_l|r-recive-c6, tensai/max30102/xiao-c6-left|right)
+// are listened to as well (LEGACY_TOPIC), so either code works.
 export const DEFAULT_TOPIC = "tensai/vascguard/20261207-v2/+/telemetry";
+export const LEGACY_TOPIC = "tensai/max30102/+/telemetry";
 
 // Control protocol with the boards (firmware: esp32c6-code/xiao_l-recive-c6 and
 // esp32c6-code/xiao_r-recive-c6 — one XIAO ESP32-C6 + one sensor per half of the robot):
@@ -148,7 +150,7 @@ export const PINNED_SIDES: ReadonlyMap<string, Side> = new Map<string, Side>();
 
 // Which side each of these unlabelled boards (by deviceId) is on, given the sides that boards
 // naming their side already cover. A board is left out while it can't be told apart yet (one
-// unpinned board and both sides free).
+// unpinned board and both sides free): its readings are then used for both sides.
 export function sidesForUnlabelled(
   deviceIds: ReadonlyArray<string>,
   taken: ReadonlySet<BoardSide>,
@@ -183,11 +185,10 @@ export function sidesForUnlabelled(
   return result;
 }
 
-// Ready to measure once both sides are covered: a left and a right board, or one board that
-// sends both sides.
+// Ready to measure once at least one sensor board is online (the servo board isn't needed).
+// With only one board, its readings stand in for the missing side (see combine).
 export function boardsReady(boards: Boards): boolean {
-  const sides = new Set(boards.values());
-  return sides.has("both") || (sides.has("left") && sides.has("right"));
+  return boards.size > 0;
 }
 
 function fromMessage(topic: string, d: z.infer<typeof Message>): Telemetry {
@@ -231,8 +232,9 @@ export function parseTelemetry(topic: string, raw: string): Telemetry | null {
 }
 
 // Folds one message into the latest left/right readings and returns the combined reading once
-// both sides are known.
-export function combine(last: Sides, msg: Telemetry): Combined {
+// both sides are known. With `oneBoard` (only one sensor board online) the side it doesn't
+// cover copies the side it does, so a test can run on one board.
+export function combine(last: Sides, msg: Telemetry, oneBoard = false): Combined {
   if (msg.kind === "both") {
     const r = msg.reading;
     return {
@@ -241,8 +243,8 @@ export function combine(last: Sides, msg: Telemetry): Combined {
       reading: r,
     };
   }
-  const left = msg.side === "right" ? last.left : msg.value;
-  const right = msg.side === "left" ? last.right : msg.value;
+  const left = msg.side === "right" && !oneBoard ? last.left : msg.value;
+  const right = msg.side === "left" && !oneBoard ? last.right : msg.value;
   const reading =
     left !== null && right !== null
       ? { hrLeft: left.hr, hrRight: right.hr, tempLeft: left.temp, tempRight: right.temp }

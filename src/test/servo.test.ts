@@ -4,7 +4,7 @@ import { hasArrived, MEASURE_ARMS, parseServoStatus, poseForPath, servoCommand }
 
 const TEST_ARMS = MEASURE_ARMS;
 
-// Parses a status message the way the page does, then checks it against right 80 / left 280.
+// Parses a status message the way the page does, then checks it against 90° on both arms.
 function arrived(message: string): boolean {
   const report = parseServoStatus(message);
   return report !== null && hasArrived(report, TEST_ARMS);
@@ -34,21 +34,21 @@ describe("arm pose for each screen", () => {
 });
 
 describe("servo command", () => {
-  it("sends right 80, left 280, and angle 80 for the dual-servo code", () => {
-    expect(JSON.parse(servoCommand(TEST_ARMS))).toEqual({ angle: 80, left: 280, right: 80 });
+  it("sends 90 to both arms, and angle 90 for the dual-servo code", () => {
+    expect(JSON.parse(servoCommand(TEST_ARMS))).toEqual({ angle: 90, left: 90, right: 90 });
   });
 });
 
 describe("servo status", () => {
   it("accepts esp32-servo-code's status once both arms are there", () => {
-    expect(arrived('{"state":"online","left":280,"right":80}')).toBe(true);
-    expect(arrived('{"state":"online","left":200,"right":80}')).toBe(false);
+    expect(arrived('{"state":"online","left":90,"right":90}')).toBe(true);
+    expect(arrived('{"state":"online","left":200,"right":90}')).toBe(false);
   });
 
   it("accepts the dual-servo code's status once it has stopped at the angle", () => {
-    expect(arrived(dualStatus(80, 80, false))).toBe(true);
-    expect(arrived(dualStatus(85, 80, true))).toBe(false);
-    expect(arrived(dualStatus(90, 90, false))).toBe(false);
+    expect(arrived(dualStatus(90, 90, false))).toBe(true);
+    expect(arrived(dualStatus(95, 90, true))).toBe(false);
+    expect(arrived(dualStatus(45, 45, false))).toBe(false);
   });
 
   it("ignores the offline message and anything else", () => {

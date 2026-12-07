@@ -6,10 +6,11 @@ import { MQTT_BROKER_URL } from "./telemetry";
 // The robot's two arm servos are driven by a separate ESP32, servos on GPIO17 (right) and
 // GPIO16 (left), on the same public HiveMQ broker at `tensai/dualservo`. Two firmwares can run on it:
 //  - the team's dual-servo code: one PWM signal for both servos (0–180°).
-//      cmd {"angle":80}   status every 0.5 s {"servo1_cmd_deg":80,"target_angle":80,"moving":false,…}
+//      cmd {"angle":90}   status every 0.5 s {"servo1_cmd_deg":90,"target_angle":90,"moving":false,…}
 //  - esp32-servo-code/ in this repo: each arm on its own (0–360°).
-//      cmd {"left":280,"right":80}   status after arriving {"state":"online","left":280,"right":80}
-// The web sends {"angle":80,"left":280,"right":80}, which both understand, and accepts either status.
+//      cmd {"left":90,"right":90}    status after arriving {"state":"online","left":90,"right":90}
+// The web sends {"angle":90,"left":90,"right":90}, which both understand, and accepts either status.
+// The left arm mirrors the right one: left = 180° − right (right 0° ↔ left 180°, both 90° straight out).
 export const SERVO_BASE = "tensai/dualservo";
 
 const CONNECT_TIMEOUT_MS = 6000;
@@ -26,17 +27,22 @@ export interface ArmAngles {
 
 // Where the arms are on each screen (sent by ArmController in the root layout):
 //  rest     idle, start and every other screen        right 0°,  left 180°
-//  measure  instructions and measuring, until done    right 80°, left 280°
-//  dance    result page: swings between the two DANCE_ARMS poses
+//  measure  instructions and measuring, until done    right 90°, left 90°
+//  dance    result page: right 120° ↔ 0°, left 60° ↔ 180°
+// The current pose is also sent again on every button press (see ArmController).
 export type ArmPose = "rest" | "measure" | "dance";
 
-export const REST_ARMS: ArmAngles = { right: 0, left: 180 };
-export const MEASURE_ARMS: ArmAngles = { right: 80, left: 280 };
-// Right 120° → 0° and left 360 − 120 = 240° → 180°, and back.
-export const DANCE_ARMS: ReadonlyArray<ArmAngles> = [
-  { right: 120, left: 240 },
-  { right: 0, left: 180 },
-];
+// The left arm's angle is the mirror of the right arm's.
+export const MIRROR_DEG = 180;
+
+function armsAt(right: number): ArmAngles {
+  return { right, left: MIRROR_DEG - right };
+}
+
+export const REST_ARMS: ArmAngles = armsAt(0);
+export const MEASURE_ARMS: ArmAngles = armsAt(90);
+// Right 120° → 0° (left 60° → 180°), and back.
+export const DANCE_ARMS: ReadonlyArray<ArmAngles> = [armsAt(120), armsAt(0)];
 // Time per dance move (esp32-servo-code turns 90°/s, so 120° takes 1.3 s).
 export const DANCE_STEP_MS = 1600;
 
