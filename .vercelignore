@@ -1,0 +1,10 @@
+node_modules
+.output
+secrets.h
+**/secrets.h
+VascGaurd 1 - 15 refs
+VascGaurdAI - Original_ready
+VascGuardAI_Trained_App_Model
+HW
+HW_test-codes
+esp32-servo-code
