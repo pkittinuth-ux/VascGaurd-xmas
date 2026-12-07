@@ -1,0 +1,393 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --font-sans: "Prompt", "Inter", system-ui, sans-serif;
+  /* Christmas lettering for short English greetings ("Merry Christmas"); Thai stays in Prompt. */
+  --font-festive: "Mountains of Christmas", "Prompt", cursive;
+  /*
+   * Fluid type for the robot screen: sized by vmin (the shorter screen side), so text fits
+   * phones, tablets, iPads and desktops in both portrait and landscape.
+   */
+  --text-fluid-xs: clamp(0.7rem, 1.7vmin, 0.8rem);
+  --text-fluid-sm: clamp(0.75rem, 2vmin, 0.875rem);
+  --text-fluid-base: clamp(0.875rem, 2.4vmin, 1.125rem);
+  --text-fluid-lg: clamp(0.95rem, 2.8vmin, 1.25rem);
+  --text-fluid-xl: clamp(1.05rem, 3.2vmin, 1.5rem);
+  --text-fluid-2xl: clamp(1.3rem, 4.4vmin, 2.25rem);
+  --text-fluid-3xl: clamp(1.5rem, 5.6vmin, 3rem);
+  --text-fluid-4xl: clamp(2rem, 7vmin, 3.75rem);
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-pulse: var(--pulse);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-gold: var(--gold);
+  --color-snow: var(--snow);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 1.25rem;
+  /* Christmas: evergreen, pine, holly red, gold and snow. */
+  --brand: oklch(0.52 0.13 155);
+  --brand-deep: oklch(0.3 0.07 160);
+  --pulse: oklch(0.56 0.21 25);
+  --success: oklch(0.64 0.16 145);
+  --warning: oklch(0.8 0.14 85);
+  --gold: oklch(0.78 0.13 85);
+  --snow: oklch(0.99 0.005 230);
+  --background: oklch(0.985 0.008 85);
+  --foreground: oklch(0.28 0.06 160);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.28 0.06 160);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.28 0.06 160);
+  --primary: oklch(0.52 0.13 155);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.96 0.015 120);
+  --secondary-foreground: oklch(0.3 0.07 160);
+  --muted: oklch(0.95 0.015 120);
+  --muted-foreground: oklch(0.47 0.04 160);
+  --accent: oklch(0.96 0.015 120);
+  --accent-foreground: oklch(0.3 0.07 160);
+  --destructive: oklch(0.56 0.21 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.91 0.025 110);
+  --input: oklch(0.91 0.025 110);
+  --ring: oklch(0.7 0.06 150);
+  --chart-1: oklch(0.56 0.21 25);
+  --chart-2: oklch(0.52 0.13 155);
+  --chart-3: oklch(0.78 0.13 85);
+  --chart-4: oklch(0.3 0.07 160);
+  --chart-5: oklch(0.64 0.16 145);
+  --sidebar: oklch(0.985 0.008 85);
+  --sidebar-foreground: oklch(0.28 0.06 160);
+  --sidebar-primary: oklch(0.3 0.07 160);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.96 0.015 120);
+  --sidebar-accent-foreground: oklch(0.3 0.07 160);
+  --sidebar-border: oklch(0.91 0.025 110);
+  --sidebar-ring: oklch(0.7 0.06 150);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.929 0.013 255.508);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+@utility glass {
+  background: color-mix(in oklab, white 72%, transparent);
+  backdrop-filter: blur(18px);
+  border: 1px solid color-mix(in oklab, var(--gold) 40%, transparent);
+  box-shadow: 0 20px 50px -24px color-mix(in oklab, var(--brand-deep) 35%, transparent);
+}
+
+/* Keeps content clear of notches and home indicators on phones and iPads. */
+@utility safe-pad {
+  /* Extra room at the top for the string of Christmas lights. */
+  padding-top: max(env(safe-area-inset-top), clamp(1.9rem, 5.5vmin, 3rem));
+  padding-bottom: max(env(safe-area-inset-bottom), clamp(0.75rem, 2.5vmin, 1.5rem));
+  padding-left: max(env(safe-area-inset-left), clamp(1rem, 4vmin, 2.5rem));
+  padding-right: max(env(safe-area-inset-right), clamp(1rem, 4vmin, 2.5rem));
+}
+
+@utility screen-bg {
+  background:
+    radial-gradient(
+      60% 70% at 15% 10%,
+      color-mix(in oklab, var(--pulse) 12%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 60% at 90% 90%,
+      color-mix(in oklab, var(--brand) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40% 40% at 85% 12%,
+      color-mix(in oklab, var(--gold) 14%, transparent),
+      transparent 70%
+    ),
+    var(--background);
+}
+
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes ecg {
+  from {
+    stroke-dashoffset: 600;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.18);
+  }
+  30% {
+    transform: scale(1);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ripple {
+  from {
+    transform: scale(0.8);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+@utility animate-blink {
+  animation: blink 4s infinite;
+  transform-origin: center;
+}
+@utility animate-ecg {
+  stroke-dasharray: 600;
+  animation: ecg 2.4s linear infinite;
+}
+@utility animate-beat {
+  animation: beat 1s ease-in-out infinite;
+}
+@utility animate-rise {
+  animation: rise 0.5s ease-out both;
+}
+@utility animate-ripple {
+  animation: ripple 2s ease-out infinite;
+}
+
+/* Draws the ECG trace inside the intro heart, holds it, then redraws (needs pathLength="1"). */
+@keyframes trace {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  55%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@utility animate-trace {
+  stroke-dasharray: 1;
+  animation: trace 2.4s ease-in-out infinite;
+}
+
+/* ---------- Christmas ---------- */
+
+/* Snowflakes fall from above the screen to below it; the inner element sways side to side. */
+@keyframes snow-fall {
+  from {
+    transform: translateY(-8vh);
+  }
+  to {
+    transform: translateY(108vh);
+  }
+}
+@keyframes snow-sway {
+  0%,
+  100% {
+    transform: translateX(-1.2vmin);
+  }
+  50% {
+    transform: translateX(1.2vmin);
+  }
+}
+@utility animate-snow-fall {
+  animation: snow-fall linear infinite;
+}
+@utility animate-snow-sway {
+  animation: snow-sway ease-in-out infinite;
+}
+
+/* Christmas-light bulbs glow brighter and dimmer, each a little out of step. */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    filter: brightness(1.15);
+  }
+  50% {
+    opacity: 0.45;
+    filter: brightness(0.8);
+  }
+}
+@utility animate-twinkle {
+  animation: twinkle 1.6s ease-in-out infinite;
+}
+
+/* The Santa-hat pompom on the robot face bobs gently. */
+@keyframes bob {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+@utility animate-bob {
+  animation: bob 3s ease-in-out infinite;
+  transform-origin: 30% 90%;
+}
+
+/* Candy-cane stripes over a button's colour. */
+@utility candy {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklab, white 22%, transparent) 0 0.75rem,
+    transparent 0.75rem 1.5rem
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-snow-fall,
+  .animate-snow-sway,
+  .animate-twinkle,
+  .animate-bob {
+    animation: none;
+  }
+}
+
+/* Printing: only the receipt on /print goes on paper, black on white. */
+@media print {
+  @page {
+    margin: 4mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+}
