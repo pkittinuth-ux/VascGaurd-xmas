@@ -12,9 +12,10 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 // On Vercel (VERCEL=1 during its builds) build with nitro's vercel preset and write the
-// Build Output API folder to the repo root, which is the Vercel project's root directory.
+// Build Output API folder to .vercel/output here: this folder is the repo root and the Vercel
+// project's root directory (unlike the main repo, where the site sits in website/).
 // Everywhere else (Lovable, local) the default cloudflare target is kept.
-const vercelOutputDir = fileURLToPath(new URL("../.vercel/output", import.meta.url));
+const vercelOutputDir = fileURLToPath(new URL("./.vercel/output", import.meta.url));
 
 const options: Parameters<typeof defineConfig>[0] = {
   tanstackStart: {
