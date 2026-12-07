@@ -39,3 +39,6 @@ VascGaurd 1 - 15 refs/
 VascGaurdAI - Original_ready/
 VascGuardAI_Trained_App_Model/
 .vercel
+
+.vercel
+.env*

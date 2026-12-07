@@ -8,3 +8,5 @@ VascGuardAI_Trained_App_Model
 HW
 HW_test-codes
 esp32-servo-code
+.env*
+.vercel
